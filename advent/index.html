@@ -33,12 +33,12 @@ p{line-height:1.55;color:#705448}
 .date:before,.date:after{content:'';width:65px;height:1px;background:#d7b889}
 #grid{display:grid;max-width:1160px;margin:auto;padding:0 24px;grid-template-columns:repeat(6,1fr);gap:16px}
 .tile{width:100%;height:auto;aspect-ratio:1.06;border-radius:13px;border:1px solid #ddc6a4;background:#fffbf3;box-shadow:0 4px 9px #7545140a,0 1px 2px #75451410;position:relative;overflow:hidden;font-size:clamp(24px,2.4vw,36px);isolation:isolate}
-.tile:after{content:'';position:absolute;inset:5px;border:1px solid #d5ab6959;border-radius:9px}
+.door:after{content:'';position:absolute;inset:5px;border:1px solid #d5ab6959;border-radius:9px}
 .tile .art{position:absolute;width:77%;bottom:3%;right:4%}
 .tile .num{position:absolute;left:10%;top:8%;line-height:1}
 .tan{background:#f2e3cd}
 .wine{background:linear-gradient(135deg,#952c40,#741629 85%);color:#ffebc5;border-color:#782134}
-.wine:after{border-color:#e4c18799}
+.wine .door:after{border-color:#e4c18799}
 .tile.special .num{position:static;font:clamp(48px,5vw,82px)/1 var(--serif);letter-spacing:-.05em;padding-right:.05em}
 .stars{position:absolute;width:100%;height:100%;color:#dbb577}
 .lock{position:absolute;right:11%;top:11%;width:16px}
@@ -53,13 +53,6 @@ body:has(dialog[open]){overflow:hidden}
 .close{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;z-index:2;font:30px Arial}
 h2{font:36px var(--serif);margin:14px auto}
 .action{width:auto;border-radius:40px;padding:0 28px;margin:22px auto 0;font:16px Arial}
-#viewer{margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;padding: max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
-#viewer[open]{display:flex;flex-direction:column;align-items:center;gap:12px}
-#viewer h2{font-size:30px;margin:4px auto 10px}
-#photo{flex:1;min-height:0;width:100%;display:grid;place-items:center;grid-template:100%/100%}
-#photo img{width:100%;height:100%;object-fit:contain}
-#photo .art{width:min(95%,65dvh,580px);max-height:100%;height:auto;max-width:100%;object-fit:contain}
-#caption{max-height:22dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-width:min(100%,720px);font:italic 23px/1.35 var(--serif)}
 #flakes{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #flakes i{position:absolute;top:-10px;background:white;box-shadow:0 0 5px #c1975a66;border-radius:100%;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(40px,104vh)}}
@@ -71,12 +64,11 @@ header{padding:12px 16px 0}.brand{font-size:17px;gap:6px}.brand svg{width:24px}n
 .hero p{font-size:clamp(15px,4.4vw,20px);margin:10px auto 19px}
 .date{font-size:10px;letter-spacing:1.5px;gap:10px}.date:after,.date:before{width:32px}
 #grid{grid-template-columns:repeat(3,1fr);padding:0 14px;gap:9px}
-.tile{aspect-ratio:.91;border-radius:10px;font-size:6.4vw}.tile:after{inset:4px;border-radius:6px}
-.tile.special .num{font-size:12vw}.lock{width:13px}#caption{font-size:20px}}
+.tile{aspect-ratio:.91;border-radius:10px;font-size:6.4vw}.door:after{inset:4px;border-radius:6px}
+.tile.special .num{font-size:12vw}.lock{width:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 .art{clip-path:inset(1.5%)}
-#photo .art{width:min(95%,58dvh,580px)}
 #editor{padding:26px 20px;max-height:92dvh}
 #editor p{font-size:14px}
 #fields{border:0;padding:0;margin:14px auto;min-width:0}
@@ -86,17 +78,38 @@ header{padding:12px 16px 0}.brand{font-size:17px;gap:6px}.brand svg{width:24px}n
 #resetDay{border:none;text-decoration:underline;font:14px Arial;width:auto;margin:auto}
 #editor .hint{font-size:13px;margin-top:12px}
 #status{font-weight:bold}
-.tile:last-child{grid-column:1/-1;aspect-ratio:auto;height:145px}
-.tile:last-child .stars{width:160px}
-.tile:nth-child(n+10) .art{width:70%;bottom:4%}
+.window:last-child{grid-column:1/-1}
+.window:last-child .stars{width:160px}
 #upload:not([hidden]){display:inline-block;color:var(--wine);padding:16px 0 6px}
-@media(min-width:601px) and (max-width:900px){.tile:last-child{grid-column:span 2;height:100%}}
+@media(min-width:601px) and (max-width:900px){.window:last-child{grid-column:span 2}}
 #localEdit:not([hidden]){display:block;color:var(--wine);text-align:center;padding:0 10px 40px}
 .tile:not(.wine) .stars{color:#c6a066}
 .tile.locked .stars{opacity:.34}
 .tile.locked .num{opacity:.66}
 .tile.locked .lock{top:auto;bottom:10%;right:auto;left:50%;transform:translateX(-50%)}
-</style>
+ 
+.window{min-width:0;align-self:start;text-align:center}
+.window:last-child .tile{aspect-ratio:auto;height:145px}
+.tile{perspective:520px;touch-action:manipulation;overflow:visible;-webkit-tap-highlight-color:transparent}
+.tile>*{pointer-events:none}
+.door,.inside{display:grid;place-items:center;position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.inside{background:#fffbf2;box-shadow:inset 0 2px 14px #65320844}
+.tile .inside .art{position:static;width:min(87%,132px);transform:scale(.7);transition:transform .65s ease}
+.inside img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+.door{background:inherit;transform-origin:left center;transform:rotateY(0);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .72s cubic-bezier(.27,.01,.15,1);box-shadow:2px 1px 5px #51270f20}
+.door:before{content:'';position:absolute;right:1px;top:44%;height:12%;width:4%;border-radius:8px 0 0 8px;background:#d1aa68}
+.tile.expanded .door{transform:rotateY(-96deg)}
+.tile.expanded .art{transform:scale(1)}
+.inside:after{content:'';position:absolute;inset:0;background:linear-gradient(95deg,#35150099,#6c320f44);transition:opacity .55s}
+.expanded .inside:after{opacity:0}
+.burst{position:absolute;inset:0;display:grid;place-items:center}
+.burst i{position:absolute;color:#ffdf8a;font:19px/1 Georgia;opacity:0;text-shadow:0 0 4px #b77620}
+.expanded .burst i{animation:glint .78s .19s ease-out both}
+@keyframes glint{0%{opacity:0;transform:rotate(var(--a)) translateY(-10px) scale(.3)}33%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-80px) rotate(85deg) scale(.35)}}
+.wish{overflow-wrap:anywhere;white-space:pre-wrap;font:italic clamp(15px,1.35vw,19px)/1.32 var(--serif);color:var(--wine);padding:10px 2px;max-height:180px;overflow:auto;animation:open .35s ease-out both}
+.wish:empty{display:none}
+@media(prefers-reduced-motion:reduce){.tile.expanded .door{visibility:hidden}}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s ease}.expanded+.fold{grid-template-rows:1fr}.wish{min-height:0;padding:0;margin:0}.wish:not(:empty):before,.wish:not(:empty):after{content:'';display:block;height:10px}body{overflow-x:clip}</style>
 <body>
 <header>
 <span class="brand"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><g id="arm" stroke="currentColor" fill="none" stroke-width="1.25"><path d="M16 1V31M12 5l4 4 4-4M12 27l4-4 4 4M13 11l3 3 3-3M13 21l3-3 3 3"/></g><use href="#arm" transform="rotate(60 16 16)"/><use href="#arm" transform="rotate(120 16 16)"/></svg>Адвент-календарь</span>
@@ -115,9 +128,7 @@ header{padding:12px 16px 0}.brand{font-size:17px;gap:6px}.brand svg{width:24px}n
 <footer>С любовью <span>♡</span> 2026</footer>
 <a href="#edit" hidden id="localEdit">Редактировать календарь</a>
 <div id="flakes" aria-hidden="true"></div>
-<dialog id="viewer" aria-labelledby="day"><button class="close" aria-label="Закрыть">×</button>
-<h2 id="day"></h2><div id="photo"></div><p id="caption"></p>
-<div class="arrows"><button id="prev" aria-label="Предыдущий день">←</button><button id="next" aria-label="Следующий день">→</button></div></dialog>
+
 <dialog id="note"><button class="close" aria-label="Закрыть">×</button><div class="art bow"></div><h2 id="title"></h2><p id="info"></p><button class="action">Понятно</button></dialog>
 <dialog id="editor" aria-label="Редактор календаря">
 <button class="close" aria-label="Закрыть">×</button>
@@ -217,7 +228,7 @@ const stars='<svg class="stars" viewBox="0 0 100 100" aria-hidden="true">'+[[17,
 const lock='<svg class="lock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3"/></svg>'
 function art(i){return '<div class="art" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></div>'}
 function today(){return Math.floor((Date.now()-Date.UTC(2026,10,30,21))/86400000)+1}
-let active=0,stamp,request=0
+let stamp
 function draw(){
  const t=today()
  if(t===stamp)return
@@ -229,45 +240,52 @@ function draw(){
  const d=i+1,b=document.createElement('button'),wine=[2,6,9,13,17,20,24,27,31].includes(d),locked=d>t
  b.className='tile special '+(wine?'wine':[4,7,11,15,18,22,25,29].includes(d)?'tan':'')+(locked?' locked':'')
  b.setAttribute('aria-label',d+' декабря'+(locked?', закрыто':', открыть'))
- b.innerHTML=stars+'<span class="num">'+d+'</span>'+(locked?lock:'')
- b.onclick=()=>show(d)
- $('grid').append(b)
+
+ const wrap=document.createElement('div'),caption=document.createElement('p')
+ wrap.className='window'
+ caption.className='wish'
+ caption.id='wish-'+d
+ caption.setAttribute('aria-live','polite')
+ b.setAttribute('aria-controls',caption.id)
+ b.setAttribute('aria-expanded','false')
+ b.innerHTML='<span class="inside"></span><span class="door">'+stars+'<span class="num">'+d+'</span>'+(locked?lock:'')+'</span><span class="burst" aria-hidden="true">'+Array.from({length:9},(_,j)=>'<i style="--a:'+j*40+'deg">✦</i>').join('')+'</span>'
+ const inside=b.querySelector('.inside')
+ let ready=false,pending=false,words=''
+ b.onclick=async()=>{
+  if(d>today())return note('Ещё немного…','Это окошко откроется '+d+' декабря 2026 года в полночь по Москве.')
+  const opened=b.classList.toggle('expanded')
+  b.setAttribute('aria-expanded',String(opened))
+  b.setAttribute('aria-label',d+' декабря, '+(opened?'закрыть':'открыть'))
+  if(!opened){caption.textContent='';return}
+  if(ready){caption.textContent=words;return}
+  caption.textContent='Открываем…'
+  if(pending)return
+  pending=true
+  inside.innerHTML=art(m)
+  try{
+   const item=await loadDay(d)
+   if(item?.image){
+    const img=new Image()
+    img.alt='Фотография на '+d+' декабря'
+    img.src=item.image
+    await img.decode()
+    inside.replaceChildren(img)
+   }
+   words=item?item.caption||'':wishes[i]
+   ready=true
+  }catch{words='Не удалось загрузить. Закрой и открой окошко ещё раз.'}
+  finally{pending=false}
+  if(b.classList.contains('expanded'))caption.textContent=words
+ }
+ const fold=document.createElement('div');fold.className='fold';fold.append(caption);wrap.append(b,fold)
+ $('grid').append(wrap)
+
  })
- if(active>t&&$('viewer').open)$('viewer').close()
+
 }
 function note(title,info){$('title').textContent=title;$('info').textContent=info;$('note').showModal()}
-$('help').onclick=()=>note('Как открыть подарок','Нажми на число, чтобы увидеть сюрприз. С 1 по 31 декабря 2026 года каждую полночь по Москве открывается новое окошко. К прошлым дням можно вернуться в любой момент.')
+$('help').onclick=()=>note('Как открыть подарок','Нажми на число, чтобы распахнуть дверцу. Нажми ещё раз, чтобы закрыть. С 1 по 31 декабря 2026 года каждую полночь по Москве открывается новое окошко. К прошлым дням можно вернуться в любой момент.')
 document.querySelectorAll('dialog button.close,#note .action').forEach(b=>b.onclick=()=>b.closest('dialog').close())
-async function show(d){
- if(d<1||d>31)return
- if(d>today())return note('Ещё немного…','Это окошко откроется '+d+' декабря 2026 года в полночь по Москве.')
- active=d
- const seq=++request
- $('prev').disabled=d===1;$('next').disabled=d>=Math.min(today(),31)
- $('day').textContent=d+' декабря'
- $('photo').innerHTML=art(motifs[d-1])
- $('caption').textContent=wishes[d-1]
- if(!$('viewer').open)$('viewer').showModal()
- try{
- const item=await loadDay(d)
- if(seq!==request||!item)return
- if(item.image){
- const img=new Image()
- img.alt='Фотография на '+d+' декабря'
- img.src=item.image
- await img.decode()
- if(seq!==request)return
- $('photo').replaceChildren(img)
- }
- $('caption').textContent=item.caption||''
- }catch{$('caption').textContent='Не удалось загрузить подарок. Открой окошко ещё раз.'}
-}
-$('prev').onclick=()=>show(active-1)
-$('next').onclick=()=>show(active+1)
-$('viewer').onkeydown=e=>{if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()}
-let start
-$('viewer').ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null
-$('viewer').ontouchend=e=>{if(!start||window.visualViewport?.scale>1)return;const x=e.changedTouches[0].clientX-start.clientX;if(Math.abs(x)>60&&Math.abs(e.changedTouches[0].clientY-start.clientY)<40)$(x<0?'next':'prev').click()}
 $('snow').onclick=()=>{
  const enabled=$('snow').getAttribute('aria-pressed')!=='true'
  $('snow').setAttribute('aria-pressed',enabled)
@@ -280,7 +298,7 @@ draw();setInterval(draw,1000);document.addEventListener('visibilitychange',draw)
 const gifts=JSON.parse($('data').textContent)
 async function loadDay(d){
  if(!gifts[d])return null
- $('caption').textContent='Открываем подарок…'
+
  return await unseal(gifts[d])
 }
 const drafts={}
