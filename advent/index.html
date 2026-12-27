@@ -92,6 +92,10 @@ header{padding:12px 16px 0}.brand{font-size:17px;gap:6px}.brand svg{width:24px}n
 #upload:not([hidden]){display:inline-block;color:var(--wine);padding:16px 0 6px}
 @media(min-width:601px) and (max-width:900px){.tile:last-child{grid-column:span 2;height:100%}}
 #localEdit:not([hidden]){display:block;color:var(--wine);text-align:center;padding:0 10px 40px}
+.tile:not(.wine) .stars{color:#c6a066}
+.tile.locked .stars{opacity:.34}
+.tile.locked .num{opacity:.66}
+.tile.locked .lock{top:auto;bottom:10%;right:auto;left:50%;transform:translateX(-50%)}
 </style>
 <body>
 <header>
@@ -223,9 +227,9 @@ function draw(){
  $('grid').replaceChildren()
  motifs.forEach((m,i)=>{
  const d=i+1,b=document.createElement('button'),wine=[2,6,9,13,17,20,24,27,31].includes(d),locked=d>t
- b.className='tile '+(wine?'wine special':[4,7,11,15,18,22,25,29].includes(d)?'tan':'')+(locked?' locked':'')
+ b.className='tile special '+(wine?'wine':[4,7,11,15,18,22,25,29].includes(d)?'tan':'')+(locked?' locked':'')
  b.setAttribute('aria-label',d+' декабря'+(locked?', закрыто':', открыть'))
- b.innerHTML=(wine?stars:art(m))+'<span class="num">'+d+'</span>'+(locked?lock:'')
+ b.innerHTML=stars+'<span class="num">'+d+'</span>'+(locked?lock:'')
  b.onclick=()=>show(d)
  $('grid').append(b)
  })
