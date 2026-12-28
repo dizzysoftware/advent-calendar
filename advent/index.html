@@ -766,7 +766,7 @@ function enterGift(d,example=false){
  active=state
  $('giftBox').innerHTML=windowHTML(d)
  $('viewDay').textContent=example?'Пример':d+' '+monthName
- $('giftStatus').textContent='Открываем подарок на '+d+' января'
+ $('giftStatus').textContent='Открываем подарок на '+d+' '+monthName
  inside.inert=true;inside.setAttribute('aria-hidden','true')
  $('galleryNav').hidden=$('galleryCaption').hidden=$('loadHint').hidden=$('retryPanel').hidden=true
  stage.classList.remove('is-open');dialog.classList.remove('leaving','showing')
