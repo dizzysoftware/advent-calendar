@@ -109,7 +109,7 @@ const server=http.createServer(async(req,res)=>{
   if(!logged(req)){if(route.startsWith('/api/'))return json(res,401,{error:'auth'});return redirect(res,'/')}
   if(route==='/editor'&&req.method==='GET'){
    let page=template;
-   if(token){try{const current=await remote();for(const id of ['data','demo-data'])page=setData(page,id,scriptData(current.source,id))}catch{return respond(res,503,'Не удалось загрузить календарь. Попробуй обновить страницу.')}}
+   if(token){try{const current=await remote();for(const id of ['data'])page=setData(page,id,scriptData(current.source,id))}catch{return respond(res,503,'Не удалось загрузить календарь. Попробуй обновить страницу.')}}
    return respond(res,200,page,'text/html; charset=utf-8');
   }
   if(route==='/api/status'&&req.method==='GET')return json(res,200,{configured:!!token});
@@ -120,8 +120,8 @@ const server=http.createServer(async(req,res)=>{
    publishing=true;
    try{
     const data=JSON.parse(await body(req,MAX));
-    if(!['2027-01','2026-12'].includes(data.month)||!Array.isArray(data.records)||data.records.length<1||data.records.length>31||!data.records.every(r=>validateRecord(r,data.month)))return json(res,400,{error:'invalid data'});
-    const current=await remote(),id=data.month==='2027-01'?'data':'demo-data',days=scriptData(current.source,id);
+    if(data.month!=='2027-01'||!Array.isArray(data.records)||data.records.length<1||data.records.length>31||!data.records.every(r=>validateRecord(r,data.month)))return json(res,400,{error:'invalid data'});
+    const current=await remote(),id='data',days=scriptData(current.source,id);
     for(const r of data.records){if(!same(days[r.day],r.base)&&!same(days[r.day],r.sealed))return json(res,409,{error:'conflict'});if(r.sealed==null)delete days[r.day];else days[r.day]=r.sealed}
     const updated=setData(current.source,id,days);if(Buffer.byteLength(updated)>MAX)return json(res,413,{error:'size'});
     await github('/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Update '+data.month+' calendar photos',content:Buffer.from(updated).toString('base64'),sha:current.sha,branch})});
