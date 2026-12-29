@@ -906,7 +906,7 @@ async function publishPending(){
 }
 function initGit(){
  const connect=$('connectGit');
- const check=async()=>{if(busy||syncing)return;setBusy(true);try{const info=await adminApi('/api/status');ghToken=info.configured?'server':'';syncStatus(ghToken?'Автопубликация подключена':'Владелец должен настроить GitHub в Render.');if(ghToken)await publishPending()}catch{ghToken='';syncStatus('Не удалось проверить подключение.')}finally{setBusy(false)}};
+ const check=async()=>{if(busy||syncing){setTimeout(check,350);return}setBusy(true);try{const info=await adminApi('/api/status');ghToken=info.configured?'server':'';syncStatus(ghToken?'Автопубликация подключена':'Владелец должен настроить GitHub в Render.');if(ghToken)await publishPending()}catch{ghToken='';syncStatus('Не удалось проверить подключение.')}finally{setBusy(false)}};
  connect.onclick=check;setTimeout(check,0)
 }
 function status(s){$('status').textContent=s+(storageWarning?' '+storageWarning:'')}
