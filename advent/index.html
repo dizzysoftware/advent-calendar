@@ -952,7 +952,7 @@ async function initEditor(){
  addEventListener('hashchange',edit);edit();if(location.protocol==='file:')$('localEdit').hidden=false
  window.addEventListener('beforeunload',event=>{if(dirty||busy||(!db&&changed)){event.preventDefault();event.returnValue=true}})
 }
-if(editing)initEditor();else if(location.hash==='#edit')location.replace('https://happy-january-admin.onrender.com/');
+if(editing)initEditor();else if(location.hash==='#edit')location.replace('https://happy-january-editor.onrender.com/');
 </script>
 </body></html>
 
