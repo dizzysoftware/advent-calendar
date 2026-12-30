@@ -76,7 +76,7 @@ async function remote(){
  return {source:Buffer.from(blob.content,'base64').toString('utf8'),sha:meta.sha};
 }
 function validateRecord(record,month){
- if(!record || !/^([1-9]|[12][0-9]|3[01])$/.test(String(record.day)))return false;
+ if(!record || !/^([1-9]|[12][0-9]|3[01])$/.test(String(record.day))||Number(record.day)%2!==1)return false;
  if(record.sealed==null)return true;
  if(month==='2027-01')return typeof record.sealed==='string' && record.sealed.length<=MAX && record.sealed.startsWith('-----BEGIN');
  const item=record.sealed;
@@ -120,7 +120,7 @@ const server=http.createServer(async(req,res)=>{
    publishing=true;
    try{
     const data=JSON.parse(await body(req,MAX));
-    if(data.month!=='2027-01'||!Array.isArray(data.records)||data.records.length<1||data.records.length>31||!data.records.every(r=>validateRecord(r,data.month)))return json(res,400,{error:'invalid data'});
+    if(data.month!=='2027-01'||!Array.isArray(data.records)||data.records.length<1||data.records.length>16||!data.records.every(r=>validateRecord(r,data.month)))return json(res,400,{error:'invalid data'});
     const current=await remote(),id='data',days=scriptData(current.source,id);
     for(const r of data.records){if(!same(days[r.day],r.base)&&!same(days[r.day],r.sealed))return json(res,409,{error:'conflict'});if(r.sealed==null)delete days[r.day];else days[r.day]=r.sealed}
     const updated=setData(current.source,id,days);if(Buffer.byteLength(updated)>MAX)return json(res,413,{error:'size'});
@@ -136,3 +136,5 @@ const server=http.createServer(async(req,res)=>{
  }
 });
 server.listen(port,'0.0.0.0');
+
+
